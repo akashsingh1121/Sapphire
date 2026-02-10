@@ -711,15 +711,15 @@ async def seed_data():
     
     return {"message": "Data seeded successfully"}
 
-# Include the router in the main app
-app.include_router(api_router)
-
-# Admin Panel - must be after router to not conflict with /api routes
+# Admin Panel endpoint - add before including router
 @api_router.get("/admin", response_class=HTMLResponse)
 async def admin_panel():
     admin_html_path = Path(__file__).parent / "static" / "admin.html"
     with open(admin_html_path, 'r') as f:
         return f.read()
+
+# Include the router in the main app
+app.include_router(api_router)
 
 app.add_middleware(
     CORSMiddleware,
