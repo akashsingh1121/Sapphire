@@ -711,6 +711,13 @@ async def seed_data():
     
     return {"message": "Data seeded successfully"}
 
+# Admin Panel
+@app.get("/admin", response_class=HTMLResponse)
+async def admin_panel():
+    admin_html_path = Path(__file__).parent / "static" / "admin.html"
+    with open(admin_html_path, 'r') as f:
+        return f.read()
+
 # Include the router in the main app
 app.include_router(api_router)
 
