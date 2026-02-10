@@ -264,14 +264,16 @@
             <div class="tab" onclick="switchTab('products')">Products</div>
             <div class="tab" onclick="switchTab('clients')">Clients</div>
             <div class="tab" onclick="switchTab('event-messages')">Event Messages</div>
+            <div class="tab" onclick="switchTab('settings')">⚙️ App Settings</div>
         </div>
 
         <div class="content">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
                 <h2 id="content-title">Company Narratives</h2>
-                <button class="btn btn-primary" onclick="showAddModal()">+ Add New</button>
+                <button class="btn btn-primary" id="add-btn" onclick="showAddModal()">+ Add New</button>
             </div>
             <div id="items-container" class="items-grid"></div>
+            <div id="settings-container" class="hidden"></div>
         </div>
     </div>
 
