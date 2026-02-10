@@ -485,6 +485,15 @@ async def seed_data():
     await db.products.delete_many({})
     await db.clients.delete_many({})
     await db.event_messages.delete_many({})
+    await db.app_settings.delete_many({})
+    
+    # Seed app settings
+    app_settings = {
+        "welcome_title": "Welcome to Sapphire 2025",
+        "welcome_subtitle": "Quick access to key narratives, services, and client stories for effective customer conversations.",
+        "updated_at": datetime.utcnow()
+    }
+    await db.app_settings.insert_one(app_settings)
     
     # Seed narratives
     narratives = [
