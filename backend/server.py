@@ -128,11 +128,16 @@ async def root():
     return {"message": "Acuiti Labs Sapphire API"}
 
 # Narratives
-@api_router.get("/narratives", response_model=List[Narrative])
+@api_router.get("/narratives")
 async def get_narratives(category: Optional[str] = None):
     query = {} if not category else {"category": category}
     narratives = await db.narratives.find(query).to_list(1000)
-    return [serialize_doc(n) for n in narratives]
+    result = []
+    for n in narratives:
+        n["id"] = str(n["_id"])
+        del n["_id"]
+        result.append(n)
+    return result
 
 @api_router.get("/narratives/{narrative_id}", response_model=Narrative)
 async def get_narrative(narrative_id: str):
