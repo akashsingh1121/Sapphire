@@ -139,12 +139,14 @@ async def get_narratives(category: Optional[str] = None):
         result.append(n)
     return result
 
-@api_router.get("/narratives/{narrative_id}", response_model=Narrative)
+@api_router.get("/narratives/{narrative_id}")
 async def get_narrative(narrative_id: str):
     narrative = await db.narratives.find_one({"_id": ObjectId(narrative_id)})
     if not narrative:
         raise HTTPException(status_code=404, detail="Narrative not found")
-    return serialize_doc(narrative)
+    narrative["id"] = str(narrative["_id"])
+    del narrative["_id"]
+    return narrative
 
 # Services
 @api_router.get("/services", response_model=List[Service])
