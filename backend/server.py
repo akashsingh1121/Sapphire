@@ -186,6 +186,30 @@ async def get_service(service_id: str):
         raise HTTPException(status_code=404, detail="Service not found")
     return serialize_doc(service)
 
+@api_router.post("/services")
+async def create_service(service: dict):
+    result = await db.services.insert_one(service)
+    return {"message": "Service created", "id": str(result.inserted_id)}
+
+@api_router.put("/services/{service_id}")
+async def update_service(service_id: str, service: dict):
+    service.pop("_id", None)
+    service.pop("id", None)
+    result = await db.services.update_one(
+        {"_id": ObjectId(service_id)},
+        {"$set": service}
+    )
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Service not found")
+    return {"message": "Service updated"}
+
+@api_router.delete("/services/{service_id}")
+async def delete_service(service_id: str):
+    result = await db.services.delete_one({"_id": ObjectId(service_id)})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Service not found")
+    return {"message": "Service deleted"}
+
 # Products
 @api_router.get("/products", response_model=List[Product])
 async def get_products():
