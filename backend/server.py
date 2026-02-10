@@ -184,7 +184,27 @@ async def get_client(client_id: str):
 # Event Messages
 @api_router.get("/event-messages", response_model=List[EventMessage])
 async def get_event_messages():
-    messages = await db.event_messages.find().sort("priority", -1).to_list(1000)
+    # Create priority mapping for proper sorting (high=3, medium=2, low=1)
+    pipeline = [
+        {
+            "$addFields": {
+                "priority_order": {
+                    "$switch": {
+                        "branches": [
+                            {"case": {"$eq": ["$priority", "high"]}, "then": 3},
+                            {"case": {"$eq": ["$priority", "medium"]}, "then": 2},
+                            {"case": {"$eq": ["$priority", "low"]}, "then": 1}
+                        ],
+                        "default": 0
+                    }
+                }
+            }
+        },
+        {"$sort": {"priority_order": -1, "created_at": -1}},
+        {"$unset": "priority_order"}
+    ]
+    
+    messages = await db.event_messages.aggregate(pipeline).to_list(1000)
     return [serialize_doc(m) for m in messages]
 
 @api_router.get("/event-messages/{message_id}", response_model=EventMessage)
