@@ -118,11 +118,8 @@ class Favorite(BaseModel):
 # Helper function to convert MongoDB documents
 def serialize_doc(doc):
     if doc and "_id" in doc:
-        # Create a copy to avoid modifying the original
-        result = dict(doc)
-        result["id"] = str(result["_id"])
-        del result["_id"]
-        return result
+        # Convert ObjectId to string for Pydantic
+        doc["_id"] = str(doc["_id"])
     return doc
 
 # Routes
