@@ -19,6 +19,7 @@ import { useAppStore } from '../../stores/useAppStore';
 export default function HomeScreen() {
   const [narratives, setNarratives] = useState<Narrative[]>([]);
   const [eventMessages, setEventMessages] = useState<EventMessage[]>([]);
+  const [settings, setSettings] = useState({ welcome_title: '', welcome_subtitle: '' });
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [selectedItem, setSelectedItem] = useState<any>(null);
@@ -27,12 +28,14 @@ export default function HomeScreen() {
 
   const loadData = async () => {
     try {
-      const [narrativesData, messagesData] = await Promise.all([
+      const [narrativesData, messagesData, settingsData] = await Promise.all([
         api.getNarratives(),
         api.getEventMessages(),
+        fetch(`${process.env.EXPO_PUBLIC_BACKEND_URL}/api/settings`).then(r => r.json()),
       ]);
       setNarratives(narrativesData);
       setEventMessages(messagesData);
+      setSettings(settingsData);
       cacheContent('narratives', narrativesData);
       cacheContent('eventMessages', messagesData);
     } catch (error) {
