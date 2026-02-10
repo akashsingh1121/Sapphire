@@ -318,6 +318,30 @@ async def get_event_message(message_id: str):
         raise HTTPException(status_code=404, detail="Event message not found")
     return serialize_doc(message)
 
+@api_router.post("/event-messages")
+async def create_event_message(message: dict):
+    result = await db.event_messages.insert_one(message)
+    return {"message": "Event message created", "id": str(result.inserted_id)}
+
+@api_router.put("/event-messages/{message_id}")
+async def update_event_message(message_id: str, message: dict):
+    message.pop("_id", None)
+    message.pop("id", None)
+    result = await db.event_messages.update_one(
+        {"_id": ObjectId(message_id)},
+        {"$set": message}
+    )
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Event message not found")
+    return {"message": "Event message updated"}
+
+@api_router.delete("/event-messages/{message_id}")
+async def delete_event_message(message_id: str):
+    result = await db.event_messages.delete_one({"_id": ObjectId(message_id)})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Event message not found")
+    return {"message": "Event message deleted"}
+
 # Search
 @api_router.get("/search")
 async def search(q: str = Query(..., min_length=1)):
