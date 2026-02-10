@@ -1,153 +1,186 @@
+diff --git a/backend/static/admin.html b/backend/static/admin.html
+index ae6670f..0f08a1a 100644
+--- a/backend/static/admin.html
++++ b/backend/static/admin.html
+@@ -461,6 +461,8 @@
+             
+             loadItems();
+         }
++
++        function displayItems(items) {
+             const container = document.getElementById('items-container');
+             const config = contentTypes[currentTab];
+             
+@@ -504,14 +506,6 @@
+             }).join('');
+         }
+ 
+-        function switchTab(tab) {
+-            currentTab = tab;
+-            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+-            event.target.classList.add('active');
+-            document.getElementById('content-title').textContent = contentTypes[tab].title;
+-            loadItems();
+-        }
+-
+         function showAddModal() {
+             editingId = null;
+             document.getElementById('modal-title').textContent = `Add ${contentTypes[currentTab].title}`;
 diff --git a/model.patch b/model.patch
-index a73870c..e69de29 100644
+index 89d04db..e69de29 100644
 --- a/model.patch
 +++ b/model.patch
-@@ -1,148 +0,0 @@
--diff --git a/backend/server.py b/backend/server.py
--index 7b1ef52..266b2d5 100644
----- a/backend/server.py
--+++ b/backend/server.py
--@@ -118,6 +118,7 @@ class Favorite(BaseModel):
-- # Helper function to convert MongoDB documents
-- def serialize_doc(doc):
--     if doc and "_id" in doc:
--+        # Convert ObjectId to string for Pydantic
--         doc["_id"] = str(doc["_id"])
--     return doc
-- 
--@@ -127,18 +128,25 @@ async def root():
--     return {"message": "Acuiti Labs Sapphire API"}
-- 
-- # Narratives
---@api_router.get("/narratives", response_model=List[Narrative])
--+@api_router.get("/narratives")
-- async def get_narratives(category: Optional[str] = None):
--     query = {} if not category else {"category": category}
--     narratives = await db.narratives.find(query).to_list(1000)
---    return [serialize_doc(n) for n in narratives]
---
---@api_router.get("/narratives/{narrative_id}", response_model=Narrative)
--+    result = []
--+    for n in narratives:
--+        n["id"] = str(n["_id"])
--+        del n["_id"]
--+        result.append(n)
--+    return result
--+
--+@api_router.get("/narratives/{narrative_id}")
-- async def get_narrative(narrative_id: str):
--     narrative = await db.narratives.find_one({"_id": ObjectId(narrative_id)})
--     if not narrative:
--         raise HTTPException(status_code=404, detail="Narrative not found")
---    return serialize_doc(narrative)
--+    narrative["id"] = str(narrative["_id"])
--+    del narrative["_id"]
--+    return narrative
-- 
-- # Services
-- @api_router.get("/services", response_model=List[Service])
--@@ -183,7 +191,27 @@ async def get_client(client_id: str):
-- # Event Messages
-- @api_router.get("/event-messages", response_model=List[EventMessage])
-- async def get_event_messages():
---    messages = await db.event_messages.find().sort("priority", -1).to_list(1000)
--+    # Create priority mapping for proper sorting (high=3, medium=2, low=1)
--+    pipeline = [
--+        {
--+            "$addFields": {
--+                "priority_order": {
--+                    "$switch": {
--+                        "branches": [
--+                            {"case": {"$eq": ["$priority", "high"]}, "then": 3},
--+                            {"case": {"$eq": ["$priority", "medium"]}, "then": 2},
--+                            {"case": {"$eq": ["$priority", "low"]}, "then": 1}
--+                        ],
--+                        "default": 0
--+                    }
--+                }
--+            }
--+        },
--+        {"$sort": {"priority_order": -1, "created_at": -1}},
--+        {"$unset": "priority_order"}
--+    ]
--+    
--+    messages = await db.event_messages.aggregate(pipeline).to_list(1000)
--     return [serialize_doc(m) for m in messages]
-- 
-- @api_router.get("/event-messages/{message_id}", response_model=EventMessage)
--diff --git a/test_result.md b/test_result.md
--index 81b4865..1061519 100644
----- a/test_result.md
--+++ b/test_result.md
--@@ -107,51 +107,63 @@ user_problem_statement: "Build Acuiti Labs Internal Mobile App for Sapphire - A
-- backend:
--   - task: "Database models and seed data"
--     implemented: true
---    working: "NA"
--+    working: true
--     file: "server.py"
--     stuck_count: 0
--     priority: "high"
---    needs_retesting: true
--+    needs_retesting: false
--     status_history:
--       - working: "NA"
--         agent: "main"
--         comment: "Created MongoDB models for Narratives, Services, Products, Clients, EventMessages, and Favorites. Seeded comprehensive placeholder data for all content types."
--+      - working: true
--+        agent: "testing"
--+        comment: "✅ PASSED: POST /api/seed-data successfully populates database with all required collections (narratives, services, products, clients, event_messages). All data properly seeded with realistic Acuiti Labs content."
-- 
--   - task: "GET endpoints for all content types"
--     implemented: true
---    working: "NA"
--+    working: true
--     file: "server.py"
--     stuck_count: 0
--     priority: "high"
---    needs_retesting: true
--+    needs_retesting: false
--     status_history:
--       - working: "NA"
--         agent: "main"
--         comment: "Implemented GET /api/narratives, /api/services, /api/products, /api/clients, /api/event-messages with detail endpoints for each."
--+      - working: true
--+        agent: "testing"
--+        comment: "✅ PASSED: All GET endpoints working correctly. Narratives (3 items), Services (5 items with key_features), Products (4 items with differentiators/use_cases), Clients (6 items with services_provided), Event Messages (7 items with proper priority sorting). Individual detail endpoints by ID working. Category filtering for narratives and industry filtering for clients working correctly. Fixed ID field serialization issue during testing."
-- 
--   - task: "Search functionality"
--     implemented: true
---    working: "NA"
--+    working: true
--     file: "server.py"
--     stuck_count: 0
--     priority: "high"
---    needs_retesting: true
--+    needs_retesting: false
--     status_history:
--       - working: "NA"
--         agent: "main"
--         comment: "Implemented GET /api/search endpoint with MongoDB regex search across all content types (narratives, services, products, clients, event messages)."
--+      - working: true
--+        agent: "testing"
--+        comment: "✅ PASSED: Search functionality working perfectly. Tested queries: 'subscription' (7 results), 'brim' (9 results), 'telecom' (5 results), 'analytics' (1 result). Case-insensitive search across all content types. Results properly categorized and relevant to search terms."
-- 
--   - task: "Favorites management"
--     implemented: true
---    working: "NA"
--+    working: true
--     file: "server.py"
--     stuck_count: 0
--     priority: "medium"
---    needs_retesting: true
--+    needs_retesting: false
--     status_history:
--       - working: "NA"
--         agent: "main"
--         comment: "Implemented GET/POST/DELETE /api/favorites endpoints for bookmarking content."
--+      - working: true
--+        agent: "testing"
--+        comment: "✅ PASSED: Favorites functionality fully working. POST /api/favorites adds favorites correctly, GET /api/favorites retrieves all favorites, DELETE /api/favorites/{item_id} removes favorites. Duplicate prevention working - returns 'Already favorited' message for duplicates. All CRUD operations tested successfully."
-- 
-- frontend:
--   - task: "Tab-based navigation structure"
+@@ -1,153 +0,0 @@
+-diff --git a/model.patch b/model.patch
+-index a73870c..e69de29 100644
+---- a/model.patch
+-+++ b/model.patch
+-@@ -1,148 +0,0 @@
+--diff --git a/backend/server.py b/backend/server.py
+--index 7b1ef52..266b2d5 100644
+----- a/backend/server.py
+--+++ b/backend/server.py
+--@@ -118,6 +118,7 @@ class Favorite(BaseModel):
+-- # Helper function to convert MongoDB documents
+-- def serialize_doc(doc):
+--     if doc and "_id" in doc:
+--+        # Convert ObjectId to string for Pydantic
+--         doc["_id"] = str(doc["_id"])
+--     return doc
+-- 
+--@@ -127,18 +128,25 @@ async def root():
+--     return {"message": "Acuiti Labs Sapphire API"}
+-- 
+-- # Narratives
+---@api_router.get("/narratives", response_model=List[Narrative])
+--+@api_router.get("/narratives")
+-- async def get_narratives(category: Optional[str] = None):
+--     query = {} if not category else {"category": category}
+--     narratives = await db.narratives.find(query).to_list(1000)
+---    return [serialize_doc(n) for n in narratives]
+---
+---@api_router.get("/narratives/{narrative_id}", response_model=Narrative)
+--+    result = []
+--+    for n in narratives:
+--+        n["id"] = str(n["_id"])
+--+        del n["_id"]
+--+        result.append(n)
+--+    return result
+--+
+--+@api_router.get("/narratives/{narrative_id}")
+-- async def get_narrative(narrative_id: str):
+--     narrative = await db.narratives.find_one({"_id": ObjectId(narrative_id)})
+--     if not narrative:
+--         raise HTTPException(status_code=404, detail="Narrative not found")
+---    return serialize_doc(narrative)
+--+    narrative["id"] = str(narrative["_id"])
+--+    del narrative["_id"]
+--+    return narrative
+-- 
+-- # Services
+-- @api_router.get("/services", response_model=List[Service])
+--@@ -183,7 +191,27 @@ async def get_client(client_id: str):
+-- # Event Messages
+-- @api_router.get("/event-messages", response_model=List[EventMessage])
+-- async def get_event_messages():
+---    messages = await db.event_messages.find().sort("priority", -1).to_list(1000)
+--+    # Create priority mapping for proper sorting (high=3, medium=2, low=1)
+--+    pipeline = [
+--+        {
+--+            "$addFields": {
+--+                "priority_order": {
+--+                    "$switch": {
+--+                        "branches": [
+--+                            {"case": {"$eq": ["$priority", "high"]}, "then": 3},
+--+                            {"case": {"$eq": ["$priority", "medium"]}, "then": 2},
+--+                            {"case": {"$eq": ["$priority", "low"]}, "then": 1}
+--+                        ],
+--+                        "default": 0
+--+                    }
+--+                }
+--+            }
+--+        },
+--+        {"$sort": {"priority_order": -1, "created_at": -1}},
+--+        {"$unset": "priority_order"}
+--+    ]
+--+    
+--+    messages = await db.event_messages.aggregate(pipeline).to_list(1000)
+--     return [serialize_doc(m) for m in messages]
+-- 
+-- @api_router.get("/event-messages/{message_id}", response_model=EventMessage)
+--diff --git a/test_result.md b/test_result.md
+--index 81b4865..1061519 100644
+----- a/test_result.md
+--+++ b/test_result.md
+--@@ -107,51 +107,63 @@ user_problem_statement: "Build Acuiti Labs Internal Mobile App for Sapphire - A
+-- backend:
+--   - task: "Database models and seed data"
+--     implemented: true
+---    working: "NA"
+--+    working: true
+--     file: "server.py"
+--     stuck_count: 0
+--     priority: "high"
+---    needs_retesting: true
+--+    needs_retesting: false
+--     status_history:
+--       - working: "NA"
+--         agent: "main"
+--         comment: "Created MongoDB models for Narratives, Services, Products, Clients, EventMessages, and Favorites. Seeded comprehensive placeholder data for all content types."
+--+      - working: true
+--+        agent: "testing"
+--+        comment: "✅ PASSED: POST /api/seed-data successfully populates database with all required collections (narratives, services, products, clients, event_messages). All data properly seeded with realistic Acuiti Labs content."
+-- 
+--   - task: "GET endpoints for all content types"
+--     implemented: true
+---    working: "NA"
+--+    working: true
+--     file: "server.py"
+--     stuck_count: 0
+--     priority: "high"
+---    needs_retesting: true
+--+    needs_retesting: false
+--     status_history:
+--       - working: "NA"
+--         agent: "main"
+--         comment: "Implemented GET /api/narratives, /api/services, /api/products, /api/clients, /api/event-messages with detail endpoints for each."
+--+      - working: true
+--+        agent: "testing"
+--+        comment: "✅ PASSED: All GET endpoints working correctly. Narratives (3 items), Services (5 items with key_features), Products (4 items with differentiators/use_cases), Clients (6 items with services_provided), Event Messages (7 items with proper priority sorting). Individual detail endpoints by ID working. Category filtering for narratives and industry filtering for clients working correctly. Fixed ID field serialization issue during testing."
+-- 
+--   - task: "Search functionality"
+--     implemented: true
+---    working: "NA"
+--+    working: true
+--     file: "server.py"
+--     stuck_count: 0
+--     priority: "high"
+---    needs_retesting: true
+--+    needs_retesting: false
+--     status_history:
+--       - working: "NA"
+--         agent: "main"
+--         comment: "Implemented GET /api/search endpoint with MongoDB regex search across all content types (narratives, services, products, clients, event messages)."
+--+      - working: true
+--+        agent: "testing"
+--+        comment: "✅ PASSED: Search functionality working perfectly. Tested queries: 'subscription' (7 results), 'brim' (9 results), 'telecom' (5 results), 'analytics' (1 result). Case-insensitive search across all content types. Results properly categorized and relevant to search terms."
+-- 
+--   - task: "Favorites management"
+--     implemented: true
+---    working: "NA"
+--+    working: true
+--     file: "server.py"
+--     stuck_count: 0
+--     priority: "medium"
+---    needs_retesting: true
+--+    needs_retesting: false
+--     status_history:
+--       - working: "NA"
+--         agent: "main"
+--         comment: "Implemented GET/POST/DELETE /api/favorites endpoints for bookmarking content."
+--+      - working: true
+--+        agent: "testing"
+--+        comment: "✅ PASSED: Favorites functionality fully working. POST /api/favorites adds favorites correctly, GET /api/favorites retrieves all favorites, DELETE /api/favorites/{item_id} removes favorites. Duplicate prevention working - returns 'Already favorited' message for duplicates. All CRUD operations tested successfully."
+-- 
+-- frontend:
+--   - task: "Tab-based navigation structure"
