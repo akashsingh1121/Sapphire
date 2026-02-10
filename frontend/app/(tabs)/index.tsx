@@ -76,10 +76,9 @@ export default function HomeScreen() {
       >
         {/* Welcome Section */}
         <View style={styles.welcomeSection}>
-          <Text style={styles.welcomeTitle}>Welcome to Sapphire 2025</Text>
+          <Text style={styles.welcomeTitle}>{settings.welcome_title || 'Welcome to Sapphire 2025'}</Text>
           <Text style={styles.welcomeSubtitle}>
-            Quick access to key narratives, services, and client stories for effective customer
-            conversations.
+            {settings.welcome_subtitle || 'Quick access to key narratives, services, and client stories for effective customer conversations.'}
           </Text>
         </View>
 
