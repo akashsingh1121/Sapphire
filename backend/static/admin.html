@@ -506,14 +506,6 @@
             }).join('');
         }
 
-        function switchTab(tab) {
-            currentTab = tab;
-            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-            event.target.classList.add('active');
-            document.getElementById('content-title').textContent = contentTypes[tab].title;
-            loadItems();
-        }
-
         function showAddModal() {
             editingId = null;
             document.getElementById('modal-title').textContent = `Add ${contentTypes[currentTab].title}`;
