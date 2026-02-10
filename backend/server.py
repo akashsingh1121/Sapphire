@@ -117,6 +117,16 @@ class Favorite(BaseModel):
         populate_by_name = True
         json_encoders = {ObjectId: str}
 
+class AppSettings(BaseModel):
+    id: Optional[str] = Field(alias="_id", default=None)
+    welcome_title: str
+    welcome_subtitle: str
+    updated_at: datetime = Field(default_factory=datetime.utcnow)
+
+    class Config:
+        populate_by_name = True
+        json_encoders = {ObjectId: str}
+
 # Helper function to convert MongoDB documents
 def serialize_doc(doc):
     if doc and "_id" in doc:
