@@ -148,4 +148,4 @@ Changes made in the admin panel are immediately available in the mobile app:
 For technical assistance or questions about the admin panel, refer to the main project documentation or contact your development team.
 
 **Admin Panel URL (Bookmark This):** 
-https://mobile-briefcase.preview.emergentagent.com/admin
+https://mobile-briefcase.preview.emergentagent.com/api/admin
