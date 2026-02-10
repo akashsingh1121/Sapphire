@@ -223,6 +223,30 @@ async def get_product(product_id: str):
         raise HTTPException(status_code=404, detail="Product not found")
     return serialize_doc(product)
 
+@api_router.post("/products")
+async def create_product(product: dict):
+    result = await db.products.insert_one(product)
+    return {"message": "Product created", "id": str(result.inserted_id)}
+
+@api_router.put("/products/{product_id}")
+async def update_product(product_id: str, product: dict):
+    product.pop("_id", None)
+    product.pop("id", None)
+    result = await db.products.update_one(
+        {"_id": ObjectId(product_id)},
+        {"$set": product}
+    )
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Product not found")
+    return {"message": "Product updated"}
+
+@api_router.delete("/products/{product_id}")
+async def delete_product(product_id: str):
+    result = await db.products.delete_one({"_id": ObjectId(product_id)})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Product not found")
+    return {"message": "Product deleted"}
+
 # Clients
 @api_router.get("/clients", response_model=List[Client])
 async def get_clients(industry: Optional[str] = None):
@@ -236,6 +260,30 @@ async def get_client(client_id: str):
     if not client:
         raise HTTPException(status_code=404, detail="Client not found")
     return serialize_doc(client)
+
+@api_router.post("/clients")
+async def create_client(client: dict):
+    result = await db.clients.insert_one(client)
+    return {"message": "Client created", "id": str(result.inserted_id)}
+
+@api_router.put("/clients/{client_id}")
+async def update_client(client_id: str, client: dict):
+    client.pop("_id", None)
+    client.pop("id", None)
+    result = await db.clients.update_one(
+        {"_id": ObjectId(client_id)},
+        {"$set": client}
+    )
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Client not found")
+    return {"message": "Client updated"}
+
+@api_router.delete("/clients/{client_id}")
+async def delete_client(client_id: str):
+    result = await db.clients.delete_one({"_id": ObjectId(client_id)})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Client not found")
+    return {"message": "Client deleted"}
 
 # Event Messages
 @api_router.get("/event-messages", response_model=List[EventMessage])
