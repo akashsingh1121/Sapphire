@@ -352,6 +352,14 @@
                     { name: 'tags', label: 'Tags', type: 'tags', required: false }
                 ],
                 displayFields: ['title', 'content', 'priority', 'tags']
+            },
+            'settings': {
+                title: 'App Settings',
+                fields: [
+                    { name: 'welcome_title', label: 'Welcome Title', type: 'text', required: true },
+                    { name: 'welcome_subtitle', label: 'Welcome Subtitle', type: 'textarea', required: true }
+                ],
+                displayFields: []
             }
         };
 
