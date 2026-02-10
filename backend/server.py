@@ -118,7 +118,8 @@ class Favorite(BaseModel):
 # Helper function to convert MongoDB documents
 def serialize_doc(doc):
     if doc and "_id" in doc:
-        doc["_id"] = str(doc["_id"])
+        doc["id"] = str(doc["_id"])
+        del doc["_id"]
     return doc
 
 # Routes
