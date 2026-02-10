@@ -151,6 +151,7 @@ async def get_narrative(narrative_id: str):
 # Services
 @api_router.get("/services", response_model=List[Service])
 async def get_services():
+    # Fetch all fields for list view (frontend needs full data for cards)
     services = await db.services.find().to_list(1000)
     return [serialize_doc(s) for s in services]
 
