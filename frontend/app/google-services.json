@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1210687774",
+    "project_id": "sapphire-8d11e",
+    "storage_bucket": "sapphire-8d11e.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1210687774:android:b5f40290e341d61fe9e90f",
+        "android_client_info": {
+          "package_name": "Acuiti.Sapphire"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAkZ3W7FPNzZlBv8_fXc_58gPe3abO6-oU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
