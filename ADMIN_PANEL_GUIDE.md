@@ -2,7 +2,7 @@
 
 ## 🎯 Accessing the Admin Panel
 
-**Admin Panel URL:** https://mobile-briefcase.preview.emergentagent.com/admin
+**Admin Panel URL:** https://mobile-briefcase.preview.emergentagent.com/api/admin
 
 Simply open this URL in your web browser to access the content management interface.
 
