@@ -148,6 +148,30 @@ async def get_narrative(narrative_id: str):
     del narrative["_id"]
     return narrative
 
+@api_router.post("/narratives")
+async def create_narrative(narrative: dict):
+    result = await db.narratives.insert_one(narrative)
+    return {"message": "Narrative created", "id": str(result.inserted_id)}
+
+@api_router.put("/narratives/{narrative_id}")
+async def update_narrative(narrative_id: str, narrative: dict):
+    narrative.pop("_id", None)
+    narrative.pop("id", None)
+    result = await db.narratives.update_one(
+        {"_id": ObjectId(narrative_id)},
+        {"$set": narrative}
+    )
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Narrative not found")
+    return {"message": "Narrative updated"}
+
+@api_router.delete("/narratives/{narrative_id}")
+async def delete_narrative(narrative_id: str):
+    result = await db.narratives.delete_one({"_id": ObjectId(narrative_id)})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Narrative not found")
+    return {"message": "Narrative deleted"}
+
 # Services
 @api_router.get("/services", response_model=List[Service])
 async def get_services():
