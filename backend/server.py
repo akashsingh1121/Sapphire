@@ -354,6 +354,36 @@ async def delete_event_message(message_id: str):
         raise HTTPException(status_code=404, detail="Event message not found")
     return {"message": "Event message deleted"}
 
+# App Settings
+@api_router.get("/settings")
+async def get_settings():
+    settings = await db.app_settings.find_one()
+    if not settings:
+        # Return default settings if none exist
+        return {
+            "welcome_title": "Welcome to Sapphire 2025",
+            "welcome_subtitle": "Quick access to key narratives, services, and client stories for effective customer conversations."
+        }
+    return serialize_doc(settings)
+
+@api_router.put("/settings")
+async def update_settings(settings: dict):
+    settings.pop("_id", None)
+    settings.pop("id", None)
+    settings["updated_at"] = datetime.utcnow()
+    
+    # Check if settings exist
+    existing = await db.app_settings.find_one()
+    if existing:
+        await db.app_settings.update_one(
+            {"_id": existing["_id"]},
+            {"$set": settings}
+        )
+    else:
+        await db.app_settings.insert_one(settings)
+    
+    return {"message": "Settings updated successfully"}
+
 # Search
 @api_router.get("/search")
 async def search(q: str = Query(..., min_length=1)):
